@@ -1,0 +1,7 @@
+*.json
+!package.json
+*.json.gz
+*.zip
+*.db
+*.sqlite
+*.sqlite3
