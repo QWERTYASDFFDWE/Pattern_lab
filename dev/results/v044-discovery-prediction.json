@@ -1,0 +1,14 @@
+{
+  "id": "v044-discovery-prediction",
+  "base": "ec70ec125e8f703643da379c0ab5c75f1ddbbcd0",
+  "summary": "Hierarchical smoothed discovery probability, frozen at offspring creation; held-out online calibration with Brier, baseline and ECE; bounded score bonus preserves exploration. Existing failure memory and snapshots retained.",
+  "tests": [
+    "18 isolated assertions passed on exact inserted helper and selector functions, including holdout separation, bounded storage, JSON restore, legacy data, invalid inputs, exploration. Synthetic separable stream 2,000 observations: last 256 holdout predictions Brier 0.000066, baseline 0.250000, ECE 0.007820.",
+    "Source replacements matched exactly once; full build, guard and browser smoke pending CI."
+  ],
+  "limitations": [
+    "Discovery is operationally defined as new atlas cell OR quality gain >=1 OR visual novelty >= VIS_NEAR, not a scientific discovery.",
+    "Holdout is deterministic generation/slot split and excluded only from the new estimator; older strategy feedback still sees those outcomes, so this is online calibration, not an independent randomized policy trial.",
+    "Synthetic separability is not evidence of real pattern discovery improvement. Old pending entries lacking forecast are skipped; release owns version and PWA cache."
+  ]
+}
