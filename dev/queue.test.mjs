@@ -36,3 +36,30 @@ test('G resumes next dependency only after main receipt',()=>{
   assert.equal(nextG(tasks,A,{main:A},tasks.map(t=>t.id),[]).action,'queue-complete');
   assert.throws(()=>nextG(tasks,A,{main:B},done,[]),/snapshot mismatch/);
 });
+
+import {validateEvolutionState} from './evolution-policy.mjs';
+const eco=(reviewed=[],phase='idle',round=0)=>({version:1,round,phase,reviewEvery:4,reviewed});
+test('ecosystem starts a review when backlog is exhausted and resumes exact phase',()=>{
+  const all=tasks.map(t=>t.id);
+  const start=nextG(tasks,A,{main:A},all,[],eco(all));
+  assert.deepEqual([start.action,start.stage,start.round,start.reason],['evolution-review','observe',1,'queue-exhausted']);
+  const resume=nextG(tasks,A,{main:A},all,[],eco(all,'critique',1));
+  assert.deepEqual([resume.action,resume.stage,resume.round],['evolution-review','critique',1]);
+});
+test('periodic review yields to active claims, integration and release locks',()=>{
+  const done=tasks.slice(0,4).map(t=>t.id),branch='task/v044-discovery-prediction';
+  assert.equal(nextG(tasks,A,{main:A},done,[],eco()).action,'evolution-review');
+  assert.equal(nextG(tasks,A,{main:A,[branch]:B},done,[],eco()).action,'no-ready-work');
+  assert.equal(nextG(tasks,A,{main:A,[branch]:B},done,[ok(branch,B)],eco()).action,'inspect-and-integrate-tasks');
+  assert.equal(nextG(tasks,A,{main:A,['release/'+A]:B},done,[ok('release/'+A,B)],eco()).action,'inspect-and-promote-release');
+  assert.equal(nextG(tasks,A,{main:A,[branch]:B},done,[],eco([],'design',1)).action,'review-blocked-by-claims');
+});
+test('review state rejects nonexistent receipts, bad stages and unbounded cadence',()=>{
+  assert.throws(()=>validateEvolutionState(eco([tasks[0].id]),tasks,[]),/invalid evolution state/);
+  assert.throws(()=>validateEvolutionState(eco([],'design',0),tasks,[]),/invalid evolution state/);
+  assert.throws(()=>validateEvolutionState({...eco(),reviewEvery:999},tasks,[]),/invalid evolution state/);
+});
+test('new reviewed backlog resumes development rather than reviewing forever',()=>{
+  const all=tasks.map(t=>t.id),extra={id:'future-test',priority:100,depends:[tasks.at(-1).id],scope:['tests/future-test.py'],target:'support'};
+  assert.equal(nextG([...tasks,extra],A,{main:A},all,[],eco(all,'idle',1)).id,'future-test');
+});

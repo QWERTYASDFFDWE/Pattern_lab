@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "round": 0,
+  "phase": "idle",
+  "reviewEvery": 4,
+  "reviewed": [
+    "opt-render-budget",
+    "qa-engine-regression",
+    "space42-sampling",
+    "v043-failure-memory",
+    "v044-discovery-prediction",
+    "v045-knowledge-transfer",
+    "v046-comparative-experiments"
+  ]
+}

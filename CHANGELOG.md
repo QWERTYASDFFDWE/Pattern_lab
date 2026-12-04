@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.46 development infrastructure — evolution bootstrap
+- Add persistent review state and bounded review dispatcher after release/task integration; queue exhaustion now initiates observation rather than stopping, and periodic review is possible after four new receipts.
+- Add observe/design/critique/schedule protocol, preserve safety boundaries, and test stage resume, precedence, state validation and new backlog progression. No autonomous background AI; no app or cache changes.
+
 ## V0.46 development infrastructure — G-only
 - G now explicitly resumes pending integration before claiming new tasks, and attempts release after successful task CI in the same turn. M remains optional legacy syntax, never required.
 - Add read-only exact-head G decision planner, integrate it into CLI claim gating and test release priority, lock preservation, exact workflow/commit checks and dependency progression.

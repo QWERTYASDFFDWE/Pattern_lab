@@ -8,3 +8,5 @@
 - `python tests/smoke.py`: real Chromium local HTTP smoke test, legacy-format synthetic checkpoint, two training generations, checkpoint/reload and offline reload. Install playwright and Chromium first.
 - Main remains deployable. Task branches contain source only; integration branches contain rebuilt artifact plus receipts. See AGENTS.md for G-only routine workflow (M legacy, S read-only).
 - Queue state derives from actual branch refs and main receipts. Branch existence prevents cooperating agents from double-claiming; this is not a general distributed scheduler or an authorization boundary. No stale-lock auto-stealing. A later agent can inspect tested immutable release candidate. Workflows are read-only and do not self-promote main.
+
+- `dev/evolution.json`, `dev/evolution-policy.mjs`, [EVOLUTION.md](EVOLUTION.md): persistent review cadence and four-stage dispatcher. CLI reads queue and review state from the observed main SHA. Reviews are agent-executed in separate G turns, not unattended AI execution.
