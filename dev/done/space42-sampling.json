@@ -1,0 +1,8 @@
+{
+  "id": "space42-sampling",
+  "head": "bbc4fa7677becec27e55c19f9b5b06b7df8a02f1",
+  "verificationRun": 47318343679,
+  "result": "dev/results/space42-sampling.json",
+  "target": "support",
+  "integrated": "2026-12-04"
+}

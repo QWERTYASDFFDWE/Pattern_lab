@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.44 — 2026-12-04
+- Integrate hierarchical smoothed discovery probability with frozen offspring forecasts, bounded exploration bonus and held-out online calibration (Brier, baseline, ECE). Retain V0.43 failure memory.
+- Add space42 genotype v2 with Gauss-Legendre mean quadrature, nested maximum sampling and precomputed hidden contributions; v1 rendering retained without migration.
+- New v44 checkpoint export, earlier format allowlist and IndexedDB identifiers retained; PWA cache 0.44.1.
+- Discovery is an operational proxy; online holdout is not a randomized policy trial. Real discovery-rate gains and mobile performance remain unmeasured. Nine samples may increase field calls by 80%.
+- Integration CI includes old regression tests and synthetic forecast/legacy space42 compatibility and persistence assertions; refer to exact commit verification for results.
+
 ## V0.43 — 2026-12-04
 - Integrate three independently verified tasks: bounded decaying strategy/engine failure memory, per-engine regression suite, cooperative preview/analysis render budget.
 - Failure risk decays with 24-generation half-life; soft penalty preserves forced, random and untried exploration. Parent engine proxy is approximate. No discovery-rate improvement established.
