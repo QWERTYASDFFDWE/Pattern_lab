@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.43 — 2026-12-04
+- Integrate three independently verified tasks: bounded decaying strategy/engine failure memory, per-engine regression suite, cooperative preview/analysis render budget.
+- Failure risk decays with 24-generation half-life; soft penalty preserves forced, random and untried exploration. Parent engine proxy is approximate. No discovery-rate improvement established.
+- Rendering checks every 16 samples against an 8 ms target, not a hard latency cap. Session-only counters; no phone speed or thermal claim.
+- New v43 export; v42 and earlier supported formats retained; storage identifiers unchanged. PWA cache 0.43.1.
+- Integrated CI checks deterministic engine regression, synthetic legacy restore, offline reload and failure memory checkpoint persistence. See exact commit verification run; no private training data used.
+
 ## V0.42 infrastructure revision 2 — 2026-12-04
 - Preserve the V0.42 index.html byte-for-byte; split source into 19 ordered fragments and add deterministic build/syntax checks.
 - Shared task queue, atomic task branch reservation, scope and dependency guards, tested release-candidate promotion protocol and browser smoke verification.

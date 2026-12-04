@@ -1,0 +1,8 @@
+{
+  "id": "v043-failure-memory",
+  "head": "9c36db76560bb7ab4658849ca4fd52cc3289a62d",
+  "verificationRun": 47315901507,
+  "result": "dev/results/v043-failure-memory.json",
+  "target": "0.43",
+  "integrated": "2026-12-04"
+}

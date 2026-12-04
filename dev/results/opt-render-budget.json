@@ -1,0 +1,14 @@
+{
+  "id": "opt-render-budget",
+  "base": "c0baf18417a96650f44ce0fa1df1a741394b12bf",
+  "summary": "Cooperative 8 ms target for preview and 64x64 analysis; timing checks every 16 ordered samples; session-only per-engine work counters; preserves original sampling, analysis metrics and save formats.",
+  "tests": [
+    "Actual grid function in isolated JS with synthetic deterministic 0.6 ms/sample clock: 17x17 raster (289 samples, 1156 RGBA bytes) identical to original nested loop; 18 yields; 173.4 ms active time excludes 540 ms simulated wait; max chunk 9.6 ms.",
+    "Cancellation after first yielded block: 16 samples, one yield, false completion."
+  ],
+  "limitations": [
+    "Local repository clone blocked by DNS/network; full build, scope guard, browser smoke and legacy/offline tests require GitHub CI. Synthetic clock is not a device benchmark.",
+    "8 ms is a cooperative target checked every 16 pixels, not a hard deadline; synchronous compilation, image upload, feature extraction, HD export and individual expensive samples are outside this bound. No measured speed or thermal claim.",
+    "Session counters are intentionally not saved."
+  ]
+}

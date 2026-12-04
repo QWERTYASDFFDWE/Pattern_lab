@@ -1,0 +1,13 @@
+{
+  "id": "qa-engine-regression",
+  "base": "c0baf18417a96650f44ce0fa1df1a741394b12bf",
+  "summary": "Extend smoke harness with independent seeded checks for all engines: finite pre-clamp RGBA, repeated compilation and sampling, JSON round-trip, same-engine mutation/crossover, unmodified parents, and synthetic v41 restore across six engine types.",
+  "tests": [
+    "Local Python AST parsing passed; both embedded JavaScript expressions passed node --check.",
+    "Scope paths checked against task definition: tests/engine-regression.py and dev/results/qa-engine-regression.json only."
+  ],
+  "limitations": [
+    "Local clone blocked by DNS; full build, browser regression and guard execution require GitHub verification on exact candidate SHA.",
+    "Synthetic seeds and sampled coordinates are not exhaustive; legacy checkpoint is synthetic, not a historical user backup."
+  ]
+}

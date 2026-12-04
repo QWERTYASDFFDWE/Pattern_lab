@@ -1,0 +1,8 @@
+{
+  "id": "qa-engine-regression",
+  "head": "13de93f12071941a7ecaba50e975b9bbb2f69f53",
+  "verificationRun": 47315975696,
+  "result": "dev/results/qa-engine-regression.json",
+  "target": "support",
+  "integrated": "2026-12-04"
+}

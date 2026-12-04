@@ -1,0 +1,14 @@
+{
+  "id": "v043-failure-memory",
+  "base": "c0baf18417a96650f44ce0fa1df1a741394b12bf",
+  "summary": "Bounded decaying negative evidence by observed strategy/engine pair; only low novelty, no new cell and <1 quality gain with valid visual fingerprints count as failures. Soft score penalty, no family exclusion; saved inside strategy snapshot.",
+  "tests": [
+    "Isolated exact helper and strategyPick functions: 11 assertions passed (1,000 failures bounded, pair isolation, 24-generation half-life, recovery, JSON roundtrip, legacy and malformed import, exploitation, random/forced/untried exploration).",
+    "Source replacements matched exactly once; only strategy.js and task result are changed. Full build, browser save/restore and guard pending GitHub CI; local git clone unavailable (DNS)."
+  ],
+  "limitations": [
+    "Non-fresh arm risk uses parent engine as proxy for resulting engine; engine-changing offspring can differ.",
+    "No measured improvement in discovery rate, device performance, or browser persistence yet. Full CI is required before integration.",
+    "No save schema version bump on task branch; release process owns version and PWA cache."
+  ]
+}

@@ -2,7 +2,7 @@
 
 Offline mobile pattern evolution research app: https://qwertyasdffdwe.github.io/Pattern_lab/
 
-Research release V0.42. The development infrastructure separates ordered source fragments from the generated index.html, tracks tasks in GitHub, and validates release candidates.
+Research release V0.43. The development infrastructure separates ordered source fragments from the generated index.html, tracks tasks in GitHub, and validates release candidates.
 
 - [Agent protocol / G command](AGENTS.md)
 - [Development tools](dev/README.md)

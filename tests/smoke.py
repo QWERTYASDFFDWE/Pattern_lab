@@ -45,6 +45,13 @@ try:
         if extra.exists():
             import runpy
             runpy.run_path(str(extra))["run"](page)
+        # Integration-specific assertions using synthetic state only.
+        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v43')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
+        assert page.evaluate("labWrite()")
+        page.reload(wait_until="load",timeout=60000)
+        page.wait_for_function("!pwaInitializing && !busy",timeout=60000)
+        assert page.evaluate("(i)=>generation===i.gen && strategyState.failure43[i.key]?.risk===i.risk",integration)
+        print(json.dumps({"v43_integration":integration,"failure_checkpoint_reload":True,"render_equivalence":True}))
         assert not errors, errors
         print(json.dumps({"engines":result,"generation":saved["gen"],"format":saved["format"],"legacy_restore":True,"checkpoint_reload":True,"offline_reload":True,"page_errors":errors},ensure_ascii=False))
         browser.close()
