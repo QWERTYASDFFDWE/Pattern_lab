@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateQueue,plan,checkScope} from './queue-lib.mjs';
+const tasks=JSON.parse(readFileSync(new URL('./tasks.json',import.meta.url),'utf8'));
+test('queue valid and four independent tasks initially available',()=>{assert.equal(validateQueue(tasks),true);assert.equal(plan(tasks,[],[]).filter(x=>x.status==='available').length,4);});
+test('claim prevents duplicate assignment and dependencies wait for receipt',()=>{const rows=plan(tasks,['task/v043-failure-memory'],[]);assert.equal(rows[0].status,'claimed');assert.equal(rows.find(x=>x.id==='v044-discovery-prediction').status,'blocked');assert.equal(plan(tasks,[],['v043-failure-memory']).find(x=>x.id==='v044-discovery-prediction').status,'available');});
+test('overlap without dependency rejected',()=>assert.throws(()=>validateQueue([...tasks,{...tasks[0],id:'collision'}]),/overlapping/));
+test('cycle rejected',()=>assert.throws(()=>validateQueue([{...tasks[0],depends:[tasks[0].id]}]),/cycle/));
+test('scope rejects generated index and unrelated files',()=>{const t=tasks[0];assert.throws(()=>checkScope(t,['index.html','dev/results/'+t.id+'.json']),/out of task scope/);assert.throws(()=>checkScope(t,['src/strategy.js']),/result record required/);assert.equal(checkScope(t,['src/strategy.js','dev/results/'+t.id+'.json']),true);});

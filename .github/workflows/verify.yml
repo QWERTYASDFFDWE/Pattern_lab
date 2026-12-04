@@ -1,0 +1,35 @@
+name: Pattern Lab verification
+on:
+  push:
+    branches: [main, 'task/**', 'release/**', 'infra/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test dev/queue.test.mjs
+      - run: node dev/guard.mjs
+      - name: Build
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == task/* ]]; then
+            node dev/build.mjs
+          else
+            node dev/build.mjs --check
+          fi
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/smoke.py

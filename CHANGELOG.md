@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.42 infrastructure revision 2 — 2026-12-04
+- Preserve the V0.42 index.html byte-for-byte; split source into 19 ordered fragments and add deterministic build/syntax checks.
+- Shared task queue, atomic task branch reservation, scope and dependency guards, tested release-candidate promotion protocol and browser smoke verification.
+- Bump PWA shell/cache to 0.42.2; research format and storage identifiers unchanged.
+- Test status is recorded in GitHub workflow runs; no personal backup files committed.
+
 ## V0.42 — 2026-12-04
 - Add a deterministic 3D/4D scalar-field engine with plane rotations, slice offsets, four field families and three rendering modes (slice, mean and max of five samples).
 - Integrate the 22nd engine with creation, mutation, crossover, conversion, hybrid/DAG sources, engine scheduling and checkpoint validation.

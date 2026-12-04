@@ -1,7 +1,12 @@
 *.json
 !package.json
+!dev/tasks.json
+!dev/results/*.json
+!dev/done/*.json
 *.json.gz
 *.zip
 *.db
 *.sqlite
 *.sqlite3
+__pycache__/
+node_modules/

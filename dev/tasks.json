@@ -1,0 +1,119 @@
+[
+  {
+    "id": "v043-failure-memory",
+    "priority": 10,
+    "title": "V0.43 실패 기억 및 재시도 비용 감소",
+    "depends": [],
+    "scope": [
+      "src/core.js",
+      "src/training.js",
+      "src/strategy.js",
+      "src/visual-memory.js",
+      "src/long-memory.js",
+      "src/head.html"
+    ],
+    "target": "0.43",
+    "accept": "bounded negative evidence with decay, exploration floor, save/restore and legacy compatibility; no categorical rejection of entire families"
+  },
+  {
+    "id": "qa-engine-regression",
+    "priority": 20,
+    "title": "22개 엔진 독립 회귀 검사 확장",
+    "depends": [],
+    "scope": [
+      "tests/engine-regression.py"
+    ],
+    "target": "support",
+    "accept": "deterministic rendering, finite RGBA, mutation and old save regression; run via smoke harness"
+  },
+  {
+    "id": "opt-render-budget",
+    "priority": 30,
+    "title": "모바일 렌더링 연산량 계측 및 제한",
+    "depends": [],
+    "scope": [
+      "src/optimization.js"
+    ],
+    "target": "support",
+    "accept": "measure actual work; preserve visual output and old genes; avoid unmeasured speed claims"
+  },
+  {
+    "id": "space42-sampling",
+    "priority": 40,
+    "title": "고차원 투영 표본 배치 개선",
+    "depends": [],
+    "scope": [
+      "src/space42.js"
+    ],
+    "target": "support",
+    "accept": "version new genotype semantics; existing space42 version 1 outputs must remain identical"
+  },
+  {
+    "id": "v044-discovery-prediction",
+    "priority": 50,
+    "title": "V0.44 발견 가능성 예측",
+    "depends": [
+      "v043-failure-memory"
+    ],
+    "scope": [
+      "src/core.js",
+      "src/training.js",
+      "src/strategy.js",
+      "src/atlas.js",
+      "src/head.html"
+    ],
+    "target": "0.44",
+    "accept": "calibrated predictions, held-out test, exploration floor"
+  },
+  {
+    "id": "v045-knowledge-transfer",
+    "priority": 60,
+    "title": "V0.45 엔진 간 지식 전이",
+    "depends": [
+      "v044-discovery-prediction"
+    ],
+    "scope": [
+      "src/core.js",
+      "src/training.js",
+      "src/visual-memory.js",
+      "src/long-memory.js",
+      "src/composition.js",
+      "src/head.html"
+    ],
+    "target": "0.45",
+    "accept": "portable bounded representations, compare transfer against baseline, preserve save format"
+  },
+  {
+    "id": "v046-comparative-experiments",
+    "priority": 70,
+    "title": "V0.46 자율 비교 실험",
+    "depends": [
+      "v045-knowledge-transfer"
+    ],
+    "scope": [
+      "src/core.js",
+      "src/training.js",
+      "src/multi-evaluation.js",
+      "src/head.html"
+    ],
+    "target": "0.46",
+    "accept": "seeded control and intervention, repeatable metrics, separate training and audit"
+  },
+  {
+    "id": "v047-coevolution",
+    "priority": 80,
+    "title": "V0.47 평가 기준 공진화",
+    "depends": [
+      "v046-comparative-experiments"
+    ],
+    "scope": [
+      "src/core.js",
+      "src/training.js",
+      "src/multi-evaluation.js",
+      "src/strategy.js",
+      "src/head.html"
+    ],
+    "target": "0.47",
+    "accept": "bounded objective adaptation, retain fixed baseline and holdout audits"
+  }
+]
