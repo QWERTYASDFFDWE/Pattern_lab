@@ -1,0 +1,12 @@
+# Changelog
+
+## V0.42 — 2026-12-04
+- Add a deterministic 3D/4D scalar-field engine with plane rotations, slice offsets, four field families and three rendering modes (slice, mean and max of five samples).
+- Integrate the 22nd engine with creation, mutation, crossover, conversion, hybrid/DAG sources, engine scheduling and checkpoint validation.
+- Preserve older save formats, existing IndexedDB identifiers and existing engines; save new checkpoints as v42.
+- Bump PWA release and service-worker cache to 0.42.1.
+- Local Chromium test (PWA bootstrap replaced by generate for engine tests): 72/72 distinct and reproducible 16x16 outputs, all 24 field/dimension/view combinations, 240 valid offspring, invalid dimension rejected, hybrid/DAG sampling passed. Restored G29439, trained 22 generations to G29461 (3 evaluations of space42), exported and reimported v42 JSON, zero page errors. Real PWA update, IndexedDB migration and phone thermal behavior not verified by this test.
+- Projection is bounded sampling, not exact volume rendering. No claim of improved long-run diversity.
+
+## V0.41 PWA baseline
+- 21 engines including reaction-diffusion; offline shell and checkpoint-protected update mechanism.
