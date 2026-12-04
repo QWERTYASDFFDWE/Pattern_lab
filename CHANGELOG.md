@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.46 development infrastructure — G-only
+- G now explicitly resumes pending integration before claiming new tasks, and attempts release after successful task CI in the same turn. M remains optional legacy syntax, never required.
+- Add read-only exact-head G decision planner, integrate it into CLI claim gating and test release priority, lock preservation, exact workflow/commit checks and dependency progression.
+- No app source, save schema or PWA assets changed; CI remains read-only. A later G resumes pending CI if the current interaction ends.
+
 ## V0.46 — 2026-12-04
 - Independent paired mutation-strength audit every 16 generations, with matched seed and mutation mask; weak 0.15 versus strong 0.45 neural perturbation, fixed 48x48 metrics and distance from parent.
 - Audit candidates are not selected or archived; optional switch, at most three extra renders per scheduled audit, recent 128 rows and CSV.
