@@ -1,0 +1,14 @@
+{
+  "id": "v045-knowledge-transfer",
+  "base": "7848d165dffc67a2dee6a7b2fe67fedd67408d7f",
+  "summary": "Transfer a donor neural substrate across engines; reserve two existing candidate slots every 8 generations (>=6 candidates), with matched randomized control and bounded checkpointed paired outcomes.",
+  "tests": [
+    "16 isolated assertions on exact helper functions with minimal mock engine/visual validation and deterministic RNG: matched recipient, copied donor, random control, equal blend, unchanged originals, disjoint types, pending restore/legacy/stale checks, paired quality +15 and novelty +0.30, duplicate/swapped pair rejection, 128-row cap and invalid numeric rejection.",
+    "Exact single-match source replacements and four scoped source files. Full browser build, checkpoint, smoke and scope verification pending CI."
+  ],
+  "limitations": [
+    "Isolated test uses mock validity and visual functions; not full engine rendering or real discovery performance. Baseline retains donor architecture and activations; tests transferred weights and biases only.",
+    "Six recipient families; other engines can donate. Every eight generations two slots replace ordinary candidates, with no extra evaluated population. Not an independent causal long-run policy trial; no claim of advantage.",
+    "Legacy checkpoints have no transfer history and initialize empty. Research version and PWA cache changed only by release integration."
+  ]
+}

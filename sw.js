@@ -1,6 +1,6 @@
 'use strict';
 // Change this version whenever app files change. Keep old caches for open older tabs.
-const CACHE='pattern-lab-pwa-0.44.1';
+const CACHE='pattern-lab-pwa-0.45.1';
 const ASSETS=['index.html','pwa.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 const base=self.registration.scope;
 const url=name=>new URL(name,base).href;

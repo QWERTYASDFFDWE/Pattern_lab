@@ -1,6 +1,6 @@
 /* Pattern Lab PWA shell — keep this and the service worker independent of the engines. */
 let pwaReg=null,pwaPrompt=null,pwaApplying=false,pwaInitializing=true,pwaReload=false;
-const pwaVersion='0.44-pwa.1';
+const pwaVersion='0.45-pwa.1';
 const pwaText=s=>{document.getElementById('pwaStatus').textContent=s;};
 function pwaIdle(){return !pwaInitializing&&!pwaApplying&&!nightActive&&!coldBusy&&!visSampling&&!simpleLoading&&labCan();}
 async function pwaReadLatest(){let db=await labDB();try{const rows=await Promise.all(['latest','night'].map(key=>new Promise((ok,no)=>{let q=db.transaction('checkpoints','readonly').objectStore('checkpoints').get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);})));return rows.filter(x=>x?.data&&x.at).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||null;}finally{db.close();}}

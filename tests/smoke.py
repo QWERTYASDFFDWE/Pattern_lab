@@ -46,7 +46,7 @@ try:
             import runpy
             runpy.run_path(str(extra))["run"](page)
         # Integration-specific assertions using synthetic state only.
-        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v44')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
+        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v45')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
         assert page.evaluate("labWrite()")
         page.reload(wait_until="load",timeout=60000)
         page.wait_for_function("!pwaInitializing && !busy",timeout=60000)
@@ -58,6 +58,23 @@ try:
         page.wait_for_function("!pwaInitializing && !busy",timeout=60000)
         assert page.evaluate("(i)=>generation===i.gen && JSON.stringify(strategyState.discovery44)===i.expected && genomes[0].space42.version===1 && genomes[1].space42.version===2",v44)
         print(json.dumps({"v44_integration":{"prior":v44["p0"],"posterior":v44["p1"],"holdout":v44["audit"],"legacy_pixels":v44["legacyPixels"],"checkpoint_reload":True}}))
+        # V0.45: actual scheduled pair, persisted pending state, paired evaluation.
+        page.evaluate("""async()=>{const cp=JSON.parse(JSON.stringify(labExperiment()));cp.format='pattern-lab-pop-v44';cp.generation=7;cp.genomes=Array.from({length:6},(_,i)=>univFresh('neural',rng(450+i),7));cp.parents=[];delete cp.universalMemory.transfer45;cp.labSettings.count='6';await labRestoreExperiment(cp);if(univState.transfer45.rows.length||univState.transfer45.pending)throw Error('legacy transfer state');$('transfer45Enabled').value='1';$('labLimit').value='1';$('labRep').value='0';$('labEval').value='off';$('labAutoSave').value='0';$('labRest').value='0';$('labFast').value='1';}""")
+        page.evaluate("()=>{labRun()}")
+        page.wait_for_function("!labRunning && generation===8",timeout=120000)
+        pending=page.evaluate("""()=>{const p=univState.transfer45.pending;if(!p||p.slot!==4||genomes.length!==6)throw Error('scheduled pair');const a=genomes[p.slot],b=genomes[p.slot+1];if(!valid(a)||!valid(b)||getEngine(a).type!==p.to||getEngine(b).type!==p.to||p.from===p.to||a.meta.transfer45!=='control'||b.meta.transfer45!=='transfer'||a.engine.blend!==b.engine.blend||JSON.stringify(a.layers)===JSON.stringify(b.layers))throw Error('pair mismatch');for(const g of [a,b]){const out=new Float64Array(4);compile(g)(.2,-.3,out,0);if(!out.every(Number.isFinite))throw Error('pair render');}return p;}""")
+        assert page.evaluate("labWrite()")
+        page.reload(wait_until="load",timeout=60000)
+        page.wait_for_function("!pwaInitializing && !busy && generation===8",timeout=60000)
+        assert page.evaluate("(p)=>JSON.stringify(univState.transfer45.pending)===JSON.stringify(p)",pending)
+        page.evaluate("()=>{labRun()}")
+        page.wait_for_function("!labRunning && generation===9",timeout=120000)
+        paired=page.evaluate("""()=>{const s=univState.transfer45,m=transfer45Metrics(s);if(s.pending||s.rows.length!==1||s.rows[0].gen!==8||![m.quality,m.novelty].every(Number.isFinite))throw Error('paired outcome');return {row:s.rows[0],metrics:m};}""")
+        assert page.evaluate("labWrite()")
+        page.reload(wait_until="load",timeout=60000)
+        page.wait_for_function("!pwaInitializing && !busy && generation===9",timeout=60000)
+        assert page.evaluate("(p)=>JSON.stringify(univState.transfer45.rows[0])===JSON.stringify(p.row)",paired)
+        print(json.dumps({"v45_integration":paired,"pending_reload":True,"paired_result_reload":True,"population":6}))
         assert not errors, errors
         print(json.dumps({"engines":result,"generation":saved["gen"],"format":saved["format"],"legacy_restore":True,"checkpoint_reload":True,"offline_reload":True,"page_errors":errors},ensure_ascii=False))
         browser.close()

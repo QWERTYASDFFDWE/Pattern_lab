@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.45 — 2026-12-04
+- Cross-engine neural substrate transfer: copy a donor's neural layers into another engine; matched control retains architecture and activations, randomizes weights and biases. Six recipient families.
+- Every eighth generation with at least six candidates, optionally replace two existing slots with one matched pair; no additional population evaluation. Retain recent 128 paired outcomes and pending pair in checkpoints.
+- Preserve earlier save formats and IndexedDB identifiers; new v45 export and PWA cache 0.45.1.
+- Retain V0.43 failure memory, V0.44 prediction and both space42 genotype versions. Integration CI includes actual paired evolution, pending checkpoint reload and paired outcome persistence.
+- Pair outcomes are operational quality/novelty measures, not evidence of a long-run causal benefit. Real phone timing and personal checkpoint not tested.
+
 ## V0.44 — 2026-12-04
 - Integrate hierarchical smoothed discovery probability with frozen offspring forecasts, bounded exploration bonus and held-out online calibration (Brier, baseline, ECE). Retain V0.43 failure memory.
 - Add space42 genotype v2 with Gauss-Legendre mean quadrature, nested maximum sampling and precomputed hidden contributions; v1 rendering retained without migration.
