@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.46 — 2026-12-04
+- Independent paired mutation-strength audit every 16 generations, with matched seed and mutation mask; weak 0.15 versus strong 0.45 neural perturbation, fixed 48x48 metrics and distance from parent.
+- Audit candidates are not selected or archived; optional switch, at most three extra renders per scheduled audit, recent 128 rows and CSV.
+- Preserve previous save formats and IndexedDB identifiers; new v46 export and PWA cache 0.46.1.
+- Integration CI covers seeded repeatability, isolated audit state, actual scheduled audit and checkpoint persistence in addition to previous regressions.
+- Short-term neural perturbation comparison is not a full-policy trial. Mixed engines may ignore neural substrate; no claim of long-term advantage or device speed.
+
 ## V0.45 — 2026-12-04
 - Cross-engine neural substrate transfer: copy a donor's neural layers into another engine; matched control retains architecture and activations, randomizes weights and biases. Six recipient families.
 - Every eighth generation with at least six candidates, optionally replace two existing slots with one matched pair; no additional population evaluation. Retain recent 128 paired outcomes and pending pair in checkpoints.

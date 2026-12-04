@@ -46,7 +46,7 @@ try:
             import runpy
             runpy.run_path(str(extra))["run"](page)
         # Integration-specific assertions using synthetic state only.
-        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v45')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
+        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v46')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
         assert page.evaluate("labWrite()")
         page.reload(wait_until="load",timeout=60000)
         page.wait_for_function("!pwaInitializing && !busy",timeout=60000)
@@ -75,6 +75,17 @@ try:
         page.wait_for_function("!pwaInitializing && !busy && generation===9",timeout=60000)
         assert page.evaluate("(p)=>JSON.stringify(univState.transfer45.rows[0])===JSON.stringify(p.row)",paired)
         print(json.dumps({"v45_integration":paired,"pending_reload":True,"paired_result_reload":True,"population":6}))
+        # V0.46: independent deterministic audit and scheduled generation.
+        v46=page.evaluate("""async()=>{const cp=JSON.parse(JSON.stringify(labExperiment()));cp.format='pattern-lab-pop-v45';cp.generation=16;cp.genomes=Array.from({length:6},(_,i)=>univFresh('neural',rng(460+i),16));cp.parents=[];delete cp.multiEvaluation.comparison;cp.labSettings.count='6';await labRestoreExperiment(cp);if(multiState.comparison.rows.length)throw Error('legacy comparison');$('comp46Enabled').value='1';$('labLimit').value='1';$('labRep').value='0';$('labEval').value='off';$('labAutoSave').value='0';$('labRest').value='0';$('labFast').value='1';const job=analysisJob;const before=JSON.stringify({genomes,evoSeed,archive,univ:univSnapshot(),strategy:strategySnapshot(),multi:multiSnapshot()});const a=await comp46Audit(genomes,generation,evoSeed,job),b=await comp46Audit(genomes,generation,evoSeed,job);if(!a||JSON.stringify(a)!==JSON.stringify(b)||!comp46RowValid(a))throw Error('audit repeatability');if(before!==JSON.stringify({genomes,evoSeed,archive,univ:univSnapshot(),strategy:strategySnapshot(),multi:multiSnapshot()}))throw Error('audit changed learning state');$('comp46Enabled').value='0';if(await comp46Audit(genomes,generation,evoSeed,job)!==null)throw Error('audit off');$('comp46Enabled').value='1';return a;}""")
+        page.evaluate("()=>{labRun()}")
+        page.wait_for_function("!labRunning && generation===17",timeout=120000)
+        row=page.evaluate("""()=>{const rows=multiState.comparison.rows;if(rows.length!==1||rows[0].generation!==16||genomes.length!==6||!comp46RowValid(rows[0]))throw Error('scheduled comparison');return rows[0];}""")
+        assert row == v46, (row,v46)
+        assert page.evaluate("labWrite()")
+        page.reload(wait_until="load",timeout=60000)
+        page.wait_for_function("!pwaInitializing && !busy && generation===17",timeout=60000)
+        assert page.evaluate("(r)=>JSON.stringify(multiState.comparison.rows[0])===JSON.stringify(r) && multiState.comparison.rows.length===1 && $('comp46Enabled').value==='1'",row)
+        print(json.dumps({"v46_integration":row,"repeatable":True,"isolated":True,"disabled_skip":True,"checkpoint_reload":True,"population":6}))
         assert not errors, errors
         print(json.dumps({"engines":result,"generation":saved["gen"],"format":saved["format"],"legacy_restore":True,"checkpoint_reload":True,"offline_reload":True,"page_errors":errors},ensure_ascii=False))
         browser.close()

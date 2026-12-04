@@ -1,0 +1,15 @@
+{
+  "id": "v046-comparative-experiments",
+  "base": "11a7e524018e2e2a0fe8e92ab566f791a45b7747",
+  "summary": "Bounded independent 16-generation paired mutation-intensity audit, seeded common random numbers, 48x48 fixed metrics, no selection or archive feedback, persisted validated history and CSV.",
+  "tests": [
+    "Exact helper execution in V8: 18 paired neural perturbations deterministic, parent unchanged, same mutation mask, 3x amplitude; 54 actual 48×48 neural renders with finite fixed structure scores.",
+    "151 row insertions, 128-row cap, duplicate/invalid rejection, legacy empty restore, JSON round trip, and expected paired statistics passed.",
+    "Three changed script fragments parsed successfully; full app browser CI and guard still required."
+  ],
+  "limitations": [
+    "Isolated V8 tests exercise actual neural renderer and multiSignals but not full browser audit scheduling, all engine types, or checkpoint UI.",
+    "Only tests neural parameter perturbation, not entire evolutionary policies; mixed engines may ignore neural substrate, and 48x48 is an alternate resolution not an independent external dataset.",
+    "Adds up to three audit renders every 16 generations; optional off switch, mobile timing/thermal cost not measured. No improvement claim."
+  ]
+}

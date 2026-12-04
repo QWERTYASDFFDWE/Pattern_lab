@@ -1,6 +1,6 @@
 # Universal Pattern Lab — research roadmap
 
-Current implementation: V0.45. Repository main is the source of truth. Never commit personal training data.
+Current implementation: V0.46. Repository main is the source of truth. Never commit personal training data.
 
 - V0.43: failure memory and avoidance of repeated failures
 - V0.44: discovery potential prediction
