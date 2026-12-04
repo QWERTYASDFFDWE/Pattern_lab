@@ -51,15 +51,66 @@ function lawBreed(l,r,p,s){let v=lawValid(l)?clone(l):lawNew(r,p);if(r()<.35)v.a
 function ruleRefresh(){let el=$('ruleStatus');if(!el)return;let a=[];for(let g of genomes){for(let p of macroPrograms(g))if(ruleValid(p.rule,'wild'))a.push({p:p.rule,kind:'wild'});if(ruleValid(g.st?.rule,'st'))a.push({p:g.st.rule,kind:'st'});}let g=genomes[selected],p=g?.st?.rule|| (g?macroPrograms(g)[0]?.rule:null),kind=g?.st?'st':'wild';let detail='';if(ruleValid(p,kind)){let w=p.weights[0],i=w.indexOf(Math.max(...w)),names=kind==='st'?ST_DIST:WILD_OPS;detail=` · 선택 개체 우선 연산/분포 ${names[i]} (${(100*w[i]/w.reduce((a,b)=>a+b,0)).toFixed(1)}%) · 성장 확률 ${(p.controls[1]*100).toFixed(0)}%`; }el.textContent=`현재 개체군의 진화 규칙 ${a.length}개${detail}`;}
 
 // V0.30: stratified exploration, per-engine persistent repertoire, independent generation.
-function univBlank(){return {version:1,counts:Object.fromEntries(ENGINE_TYPES.map(t=>[t,0])),near:Object.fromEntries(ENGINE_TYPES.map(t=>[t,0])),bank:{}};}
+function univBlank(){return {version:1,counts:Object.fromEntries(ENGINE_TYPES.map(t=>[t,0])),near:Object.fromEntries(ENGINE_TYPES.map(t=>[t,0])),bank:{},transfer45:transfer45Blank()};}
 let univState=univBlank(),univRecentTypes=[];
 function univFresh(t,r,gen){let seed=uint(r),c={...cfg(),coords:pick(r,['xy','polar','rich']),activation:pick(r,['mix','sin','tanh','gauss','soft','relu']),scale:pick(r,[.6,1.5,3,6])};let g=createNeural(seed,c);g.engine=randomEngine(r,t,.6+.4*r());switch(t){case 'space42':g.space42=newSpace42(r);break;case 'phys41':g.phys41=newPhys41(r);break;case 'scene40':g.scene40=newScene40(r);break;case 'math38':g.math38=newMath38(r);break;case 'dag':g.dag=newDag37(r,gen);break;case 'hybrid':g.hybrid=newHybrid(r,gen);break;case 'st':g.st=newSt(r);break;case 'lat':g.lat=newLat(r);break;case 'rec':g.rec=newRec(r);break;case 'grow':g.grow=newGrow(r);break;case 'region':g.region=newRegion(r);break;case 'wild':g.wild=newWild(r);break;case 'nca':g.nca=newNCA(r);break;case 'rnn':g.rnn=newRNN(r);break;case 'hier':g.hier=newHier(r);break;case 'graph':g.program=newProgram(r,3+Math.floor(r()*10));break;}g.meta={generation:gen,kind:'전 엔진 신규 탐색',parents:[],changes:0,structural:[]};return g;}
 function univSchedule(gen){let r=rng((Math.floor(gen/ENGINE_TYPES.length)^0x30ac56)>>>0),a=ENGINE_TYPES.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a[gen%a.length];}
 function univBreed(r,opt,gen){let types=ENGINE_TYPES.filter(t=>univState.bank[t]);if(!types.length)return univFresh(univSchedule(gen+7),r,gen);let t=pick(r,types.sort((a,b)=>univState.counts[a]-univState.counts[b]).slice(0,Math.max(1,Math.ceil(types.length/2)))),a=univState.bank[t].g;let pool=[...genomes,...[...mapCells.values()].map(e=>e.g)].filter(g=>getEngine(g).type===t&&g.seed!==a.seed&&g.coords===a.coords),b=pool.length&&r()<.5?pick(r,pool):null;let g=offspring(a,b,r,{...opt,metaSwitch:0},gen);if(!valid(g)||getEngine(g).type!==t)return univFresh(t,r,gen);g.meta.kind='엔진별 기억 재진화';return g;}
 function univCommit(pop,entries,ranked){for(let a of ranked){let g=pop[a.i],t=getEngine(g).type,d=entries[a.i].visual,n=a.visualArchive??(visValid(d)?visClosest(d):0),q=a.baseQ;univState.counts[t]++;if(n<VIS_NEAR)univState.near[t]++;let score=.45*q+55*Math.min(1,n/.18),old=univState.bank[t];if(!old||score>old.score){univState.bank[t]={g:cleanMapGenome(g),score,gen:generation};}}univRefresh();}
 function univSnapshot(){return clone(univState);}
-function univRestore(p,bootstrap=false){univState=univBlank();univRecentTypes=[];if(p?.version===1){for(let t of ENGINE_TYPES){for(let k of ['counts','near']){let n=p[k]?.[t];if(Number.isSafeInteger(n)&&n>=0)univState[k][t]=n;}univState.near[t]=Math.min(univState.near[t],univState.counts[t]);let e=p.bank?.[t];if(e&&valid(e.g)&&getEngine(e.g).type===t&&Number.isFinite(e.score)&&e.score>=0&&e.score<=100&&Number.isSafeInteger(e.gen)&&e.gen>=0)univState.bank[t]=clone(e);}}else if(bootstrap){for(let e of [...mapCells.values(),...openState.bank]){let t=getEngine(e.g).type,score=.45*e.q;if(!univState.bank[t]||univState.bank[t].score<score)univState.bank[t]={g:cleanMapGenome(e.g),score,gen:e.gen};}}univRefresh();}
-function univRefresh(){let e=$('univStatus');if(!e)return;let n=Object.values(univState.counts).reduce((a,b)=>a+b,0),k=Object.keys(univState.bank).length;e.textContent=`엔진별 보존 ${k}/${ENGINE_TYPES.length} · 신규 평가 ${n}개 (V0.30 이후) · 기본 모드에서는 ${ENGINE_TYPES.length}세대마다 전 엔진 신규 탐색`;let table=$('univTable');if(table)table.textContent=ENGINE_TYPES.map(t=>`${ENGINE_NAMES[t]}: ${univState.counts[t]}회${univState.bank[t]?' · 보존':''}`).join(' / ');}
+function univRestore(p,bootstrap=false){univState=univBlank();univState.transfer45=transfer45Restore(p?.transfer45,generation,ENGINE_TYPES);univRecentTypes=[];if(p?.version===1){for(let t of ENGINE_TYPES){for(let k of ['counts','near']){let n=p[k]?.[t];if(Number.isSafeInteger(n)&&n>=0)univState[k][t]=n;}univState.near[t]=Math.min(univState.near[t],univState.counts[t]);let e=p.bank?.[t];if(e&&valid(e.g)&&getEngine(e.g).type===t&&Number.isFinite(e.score)&&e.score>=0&&e.score<=100&&Number.isSafeInteger(e.gen)&&e.gen>=0)univState.bank[t]=clone(e);}}else if(bootstrap){for(let e of [...mapCells.values(),...openState.bank]){let t=getEngine(e.g).type,score=.45*e.q;if(!univState.bank[t]||univState.bank[t].score<score)univState.bank[t]={g:cleanMapGenome(e.g),score,gen:e.gen};}}univRefresh();}
+function univRefresh(){transfer45Refresh();let e=$('univStatus');if(!e)return;let n=Object.values(univState.counts).reduce((a,b)=>a+b,0),k=Object.keys(univState.bank).length;e.textContent=`엔진별 보존 ${k}/${ENGINE_TYPES.length} · 신규 평가 ${n}개 (V0.30 이후) · 기본 모드에서는 ${ENGINE_TYPES.length}세대마다 전 엔진 신규 탐색`;let table=$('univTable');if(table)table.textContent=ENGINE_TYPES.map(t=>`${ENGINE_NAMES[t]}: ${univState.counts[t]}회${univState.bank[t]?' · 보존':''}`).join(' / ');}
 async function univRandom(){if(!labCan()||visSampling)return;visSampling=true;simpleRefresh();$('simpleMessage').textContent='신규 및 학습 기억 후보 4개 비교 중';try{let r=rng(crypto.getRandomValues(new Uint32Array(1))[0]),types=ENGINE_TYPES.map(t=>({t,rank:univRecentTypes.filter(x=>x===t).length+r()*.9})).sort((a,b)=>a.rank-b.rank).slice(0,4).map(e=>e.t),best=null;for(let i=0;i<types.length;i++){let t=types[i],g=null;if(i===3){let old=coldParent(r,t)||coldParent(r);if(old)g=offspring(old,null,r,{...islandOpt(),metaSwitch:0},generation);}if(!g&&i>=2)g=atlasChild(r,islandOpt(),generation,t,false);if(i>=2&&!g){let a=univState.bank[t]?.g;if(a)g=offspring(a,null,r,{...islandOpt(),metaSwitch:0},generation);}let learned=!!g&&valid(g);if(!learned)g=univFresh(t,r,generation);let d=await visSample(g),score=visClosest(d,[...visBank,...visRecent]);if(coldReady){try{let near=await coldSearch(d,null,1);if(near.length)score=Math.min(score,near[0].d);}catch(e){coldFail(e);}}if(!best||score>best.score)best={g,d,score,t:getEngine(g).type,learned};}univRecentTypes.push(best.t);if(univRecentTypes.length>16)univRecentTypes.shift();visRecent.push(best.d);if(visRecent.length>12)visRecent.shift();await simpleChoose({g:best.g,gen:generation},null);$('simpleMessage').textContent='새 패턴 · '+(best.learned?'학습 기억 변형':'신규 탐색')+' · '+ENGINE_NAMES[best.t]+' · 시각적 거리 '+best.score.toFixed(3);}catch(e){$('simpleMessage').textContent='생성 오류: '+e.message;}finally{visSampling=false;simpleRefresh();}}
 
 initAnalysis();initMap();initLearn();initRep();initGP();initHD();initMeta();initNCA();initRNN();initHier();
+
+// V0.45: transferable neural substrate; matched controls and bounded evaluation history.
+function transfer45Blank(){return {version:1,pending:null,rows:[]};}
+function transfer45Restore(p,gen,types){
+  const s=transfer45Blank(),type=t=>types.includes(t),seed=x=>Number.isInteger(x)&&x>=0&&x<=4294967295;
+  if(p?.version!==1)return s;
+  const pair=x=>x&&Number.isSafeInteger(x.gen)&&x.gen>=0&&type(x.from)&&type(x.to)&&x.from!==x.to;
+  if(Array.isArray(p.rows))s.rows=p.rows.slice(-128).filter(x=>pair(x)&&x.gen<=gen&&[x.qControl,x.qTransfer].every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&[x.nControl,x.nTransfer].every(v=>Number.isFinite(v)&&v>=0&&v<=1)).map(x=>({gen:x.gen,from:x.from,to:x.to,qControl:x.qControl,qTransfer:x.qTransfer,nControl:x.nControl,nTransfer:x.nTransfer}));
+  const x=p.pending;
+  if(pair(x)&&x.gen===gen&&Number.isInteger(x.slot)&&x.slot>=0&&x.slot<99&&seed(x.control)&&seed(x.transfer)&&x.control!==x.transfer)s.pending={gen:x.gen,from:x.from,to:x.to,slot:x.slot,control:x.control,transfer:x.transfer};
+  return s;
+}
+function transfer45Metrics(s){
+  let q=0,n=0,w=0;for(const x of s.rows){q+=x.qTransfer-x.qControl;n+=x.nTransfer-x.nControl;if(x.qTransfer>x.qControl)w++;}
+  const count=s.rows.length;return {count,quality:count?q/count:0,novelty:count?n/count:0,wins:w};
+}
+function transfer45Pair(donor,recipient,r,gen,slot){
+  const from=getEngine(donor).type,to=getEngine(recipient).type;
+  if(from===to)return null;
+  const control=clone(recipient),transfer=clone(recipient);
+  for(const g of [control,transfer]){g.coords=donor.coords;g.layers=clone(donor.layers);g.engine.blend=.7;}
+  for(const l of control.layers){l.w=l.w.map(()=>normal(r)*1.5/Math.sqrt(l.n));l.b=l.b.map(()=>normal(r)*.45);}
+  transfer.seed=(control.seed+1)>>>0;
+  control.meta={generation:gen,kind:'지식 전이 대조군',parents:[],changes:0,structural:[],transfer45:'control'};
+  transfer.meta={generation:gen,kind:'지식 전이 실험군',parents:[donor.seed],changes:0,structural:[],transfer45:'transfer'};
+  if(!valid(control)||!valid(transfer))return null;
+  return {control,transfer,pending:{gen,from,to,slot,control:control.seed,transfer:transfer.seed}};
+}
+function transfer45Plan(pop,ranked,count,gen){
+  if($('transfer45Enabled').value!=='1'||count<6||gen%8!==0)return null;
+  const donor=ranked.slice().sort((a,b)=>b.baseQ-a.baseQ||a.i-b.i).map(a=>pop[a.i]).find(g=>g&&valid(g)&&(getEngine(g).type==='neural'||getEngine(g).blend<=.9));
+  if(!donor)return null;
+  // These renderers use engine-local seeds, not the top-level lineage seed.
+  const targets=['wave','noise','cell','fractal','space42','phys41'].filter(t=>t!==getEngine(donor).type);
+  const r=rng((evoSeed^gen^0x45a7b18)>>>0),target=univFresh(pick(r,targets),r,gen);
+  return transfer45Pair(donor,target,r,gen,count-2);
+}
+function transfer45Credit(s,pop,entries,ranked,gen,closest){
+  const x=s.pending;s.pending=null;
+  if(!x||x.gen!==gen)return false;
+  const a=pop[x.slot],b=pop[x.slot+1],ea=entries[x.slot],eb=entries[x.slot+1];
+  if(!a||!b||a.seed!==x.control||b.seed!==x.transfer||a.meta?.transfer45!=='control'||b.meta?.transfer45!=='transfer'||getEngine(a).type!==x.to||getEngine(b).type!==x.to||!visValid(ea?.visual)||!visValid(eb?.visual))return false;
+  const qControl=ranked.find(v=>v.i===x.slot)?.baseQ,qTransfer=ranked.find(v=>v.i===x.slot+1)?.baseQ,nControl=closest(ea.visual),nTransfer=closest(eb.visual);
+  if(![qControl,qTransfer].every(v=>Number.isFinite(v)&&v>=0&&v<=100)||![nControl,nTransfer].every(v=>Number.isFinite(v)&&v>=0&&v<=1))return false;
+  s.rows.push({gen,from:x.from,to:x.to,qControl,qTransfer,nControl,nTransfer});s.rows=s.rows.slice(-128);return true;
+}
+function transfer45Refresh(){
+  const el=$('transfer45Status');if(!el)return;
+  const s=univState.transfer45,m=transfer45Metrics(s),last=s.rows.at(-1);
+  el.textContent=`최근 비교 ${m.count}쌍 · 품질 차이 ${m.quality.toFixed(2)}점 · 시각 거리 차이 ${m.novelty.toFixed(4)} · 품질 우세 ${m.wins}/${m.count}${s.pending?' · 다음 평가 대기':''}${last?' · 최근 '+ENGINE_NAMES[last.from]+' → '+ENGINE_NAMES[last.to]:''}`;
+}
