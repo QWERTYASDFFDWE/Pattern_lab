@@ -1,0 +1,16 @@
+{
+  "id": "space42-sampling",
+  "base": "ec70ec125e8f703643da379c0ab5c75f1ddbbcd0",
+  "summary": "Add version 2 space42 projection quadrature and nested max sampling with precomputed hidden coordinates; preserve original version 1 rendering exactly.",
+  "tests": [
+    "Isolated V8 execution using fetched engine and actual neural/RNG functions: 192 legacy render comparisons, 81 pixels each, exact Float64 RGBA equality.",
+    " 192 v2 render/JSON round trips (15552 pixels), finite RGBA and alpha; slice numerical equality within 1e-8.",
+    "384 mutation/crossover validity and version preservation checks.",
+    "46 analytic uniform-distribution polynomial moments verified within 1e-12; bounded sample counts 1/5/9."
+  ],
+  "limitations": [
+    "Isolated V8 harness uses equivalent clamp helpers, not full DOM; full browser integration, build and guard require CI.",
+    "Quadrature accuracy for polynomial moments does not guarantee lower error for arbitrary oscillatory fields. Nine samples can increase field calls by up to 80%; mobile timing and thermal effects not measured.",
+    "Legacy genotypes are not automatically migrated; version 2 applies to newly generated lineages."
+  ]
+}
