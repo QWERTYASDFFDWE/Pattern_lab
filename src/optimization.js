@@ -14,3 +14,76 @@ function opt39Snapshot(){return clone(opt39State);}
 function opt39Restore(p){opt39State={version:1,attempts:0,accepted:0,removed:0,rejected:0,last:null};if(p?.version===1){for(let k of ['attempts','accepted','removed','rejected'])if(Number.isSafeInteger(p[k])&&p[k]>=0)opt39State[k]=p[k];let e=p.last;if(e&&ENGINE_TYPES.includes(e.type)&&['gen','before','after','points','max'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&typeof e.pass==='boolean')opt39State.last=clone(e);}opt39Refresh();}
 function opt39Refresh(){let el=$('opt39Status');if(!el)return;let s=opt39State;el.textContent=`유전자 최적화 후보 ${s.attempts} · 채택 ${s.accepted} · 거부 ${s.rejected} · 제거된 구조 단위 ${s.removed}`;let e=s.last;$('opt39Last').textContent=e?`G${e.gen} · ${ENGINE_NAMES[e.type]} · 구조 단위 ${e.before} → ${e.after} · ${e.points} 좌표 최대 RGBA 차이 ${e.max} · ${e.pass?'채택':'원본 유지'}`:'검증된 구조 변경이 아직 없습니다.';}
 
+
+// Mobile cooperative rendering: same ordered samples, bounded time checks; no save schema changes.
+const RENDER_BUDGET_MS=8, RENDER_BUDGET_BLOCK=16;
+async function renderBudgetGrid(f,out,size,cancel,report,m,clock=()=>performance.now(),yieldNow=pause){
+  const total=size*size;
+  let i=0,start=clock();
+  const close=()=>{const elapsed=Math.max(0,clock()-start);m.activeMs+=elapsed;m.maxSliceMs=Math.max(m.maxSliceMs,elapsed);};
+  while(i<total){
+    if(cancel()){close();return false;}
+    const end=Math.min(total,i+RENDER_BUDGET_BLOCK);
+    for(;i<end;i++){
+      const x=i%size,y=Math.floor(i/size);
+      f(2*(x+.5)/size-1,2*(y+.5)/size-1,out,i*4);
+      m.samples++;
+    }
+    if(i<total&&clock()-start>=RENDER_BUDGET_MS){
+      close();m.yields++;report?.(i/total);await yieldNow();start=clock();
+    }
+  }
+  close();return !cancel();
+}
+function renderBudgetNew(kind,g){
+  return {kind,type:getEngine(g).type,samples:0,yields:0,activeMs:0,maxSliceMs:0,compileMs:0,postMs:0,complete:false};
+}
+const renderBudgetTotals=new Map();
+let renderBudgetLast=null;
+function renderBudgetSnapshot(){
+  return {targetMs:RENDER_BUDGET_MS,block:RENDER_BUDGET_BLOCK,last:renderBudgetLast?{...renderBudgetLast}:null,totals:[...renderBudgetTotals.values()].map(x=>({...x}))};
+}
+function renderBudgetRefresh(){
+  const anchor=$('opt39Last');if(!anchor)return;
+  let el=$('renderBudgetStatus');
+  if(!el){el=document.createElement('p');el.id='renderBudgetStatus';el.className='muted';anchor.after(el);}
+  const s=renderBudgetLast;
+  if(!s)return;
+  const all=[...renderBudgetTotals.values()];
+  el.textContent=`렌더 연산 계측(세션) · ${s.kind} / ${s.type} · ${s.samples.toLocaleString()} 표본 · 실행 구간 ${s.activeMs.toFixed(1)}ms · 최장 ${s.maxSliceMs.toFixed(1)}ms · 준비 ${s.compileMs.toFixed(1)}ms · 후처리 ${s.postMs.toFixed(1)}ms · 양보 ${s.yields}회 · ${s.complete?'완료':'중단'} · 누적 ${all.reduce((n,v)=>n+v.samples,0).toLocaleString()} 표본. 목표 ${RENDER_BUDGET_MS}ms (강제 상한 아님; 준비·후처리 별도).`;
+}
+function renderBudgetRecord(m){
+  const key=m.kind+':'+m.type;
+  let a=renderBudgetTotals.get(key);
+  if(!a){a={kind:m.kind,type:m.type,jobs:0,canceled:0,samples:0,yields:0,activeMs:0,maxSliceMs:0,compileMs:0,postMs:0};renderBudgetTotals.set(key,a);}
+  a.jobs++;if(!m.complete)a.canceled++;
+  for(const k of ['samples','yields','activeMs','compileMs','postMs'])a[k]+=m[k];
+  a.maxSliceMs=Math.max(a.maxSliceMs,m.maxSliceMs);
+  renderBudgetLast={...m};renderBudgetRefresh();
+}
+async function renderBudgetPaint(g,canvas,size,cancel,report){
+  const m=renderBudgetNew('preview',g);
+  try{
+    let t=performance.now(),f=compile(g);m.compileMs=performance.now()-t;
+    const ctx=canvas.getContext('2d');canvas.width=size;canvas.height=size;
+    const data=ctx.createImageData(size,size);
+    if(!await renderBudgetGrid(f,data.data,size,cancel,report,m)||cancel())return false;
+    t=performance.now();ctx.putImageData(data,0,0);m.postMs=performance.now()-t;
+    m.complete=true;report?.(1);return true;
+  }finally{renderBudgetRecord(m);}
+}
+async function renderBudgetAnalyze(g,job){
+  if(analysisCache.has(g))return analysisCache.get(g);
+  const m=renderBudgetNew('analysis',g);
+  try{
+    const n=ANALYSIS_N,data=new Uint8ClampedArray(n*n*4);
+    let t=performance.now(),f=compile(g);m.compileMs=performance.now()-t;
+    if(!await renderBudgetGrid(f,data,n,()=>job!==analysisJob,null,m)||job!==analysisJob)return null;
+    t=performance.now();
+    const result=patternFeatures(data,n);result.descriptor=descriptor(result,data,n);result.repPixels=repSample(data,n);result.visual=visFingerprint(data,n);result.multi=multiSignals(data,n);
+    m.postMs=performance.now()-t;
+    analysisCache.set(g,result);m.complete=true;return result;
+  }finally{renderBudgetRecord(m);}
+}
+paint=renderBudgetPaint;
+analyzeGenome=renderBudgetAnalyze;
