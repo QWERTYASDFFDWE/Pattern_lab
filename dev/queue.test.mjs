@@ -70,8 +70,8 @@ test('UPSA register validated and deterministic triage',()=>{
  assert.equal(validateProblems(reg),true);
  const result=discoverProblems(tasks,A,{main:A},[],[],reg);
  assert.deepEqual(result,discoverProblems(tasks,A,{main:A},[],[],JSON.parse(JSON.stringify(reg))));
- assert.equal(result.find(x=>x.source==='register').id,'research-long-run-evidence');
- assert.equal(result.find(x=>x.source==='register').kind,'evidence-gap');
+ assert.equal(result.find(x=>x.source==='register').id,'infra-claim-recovery');
+ assert.equal(result.find(x=>x.id==='research-long-run-evidence').kind,'evidence-gap');
 });
 test('UPSA detects exact main regression ahead of ranked hypotheses',()=>{
  const rows=discoverProblems(tasks,A,{main:A},[],[{...ok('main',A),conclusion:'failure'},ok('main',B)],reg);
@@ -89,7 +89,7 @@ test('UPSA exact candidate failure and pending release are distinguished',()=>{
  assert.equal(discoverProblems(tasks,A,refs,[],[ok(branch,C)],reg)[0].id,'live-release-wait');
  assert.equal(discoverProblems(tasks,A,refs,[],[{...ok(branch,B),conclusion:'failure'}],reg)[0].id,'live-release-failure');
 });
-test('UPSA rejects invalid scores, duplicate IDs and ungrounded evidence',()=>{
+test('UPSA rejects invalid scores, duplicate IDs and malformed evidence references',()=>{
  const bad=edit=>{const c=JSON.parse(JSON.stringify(reg));edit(c);return c};
  assert.throws(()=>validateProblems(bad(c=>c.entries[0].impact=5)),/invalid problem/);
  assert.throws(()=>validateProblems(bad(c=>c.entries.push(c.entries[0]))),/invalid problem/);

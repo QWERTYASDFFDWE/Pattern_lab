@@ -11,10 +11,10 @@ export function validateProblems(p){
  if(!p||p.version!==1||p.stage!==1||!Array.isArray(p.entries)||p.entries.length>128)throw Error('invalid problem register');
  const seen=new Set();
  for(const x of p.entries){
-  if(!x||!ID.test(x.id)||seen.has(x.id)||!domains.includes(x.domain)||!kinds.includes(x.kind)||!isText(x.title,180)||!isText(x.next,1000)||
+  if(!x||typeof x.id!=='string'||!ID.test(x.id)||seen.has(x.id)||!domains.includes(x.domain)||!kinds.includes(x.kind)||!isText(x.title,180)||!isText(x.next,1000)||
     !['impact','reach','urgency','confidence','effort'].every(k=>integer(x[k]))||
     !Array.isArray(x.evidence)||x.evidence.length<1||x.evidence.length>8||
-    x.evidence.some(e=>!e||!isText(e.ref,250)||!SHA.test(e.sha)||!isText(e.note,1000)))throw Error('invalid problem entry');
+    x.evidence.some(e=>!e||!isText(e.ref,250)||typeof e.sha!=='string'||!SHA.test(e.sha)||!isText(e.note,1000)))throw Error('invalid problem entry');
   seen.add(x.id);
  }
  return true;
