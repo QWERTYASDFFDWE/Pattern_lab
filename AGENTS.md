@@ -22,6 +22,10 @@ At the start of EVERY G, and again after completing a task, inspect the live que
 6. Run verification on release candidate, then confirm exact candidate SHA has a successful Pattern Lab verification run, main HEAD still matches the observed base, and candidate has no unintended changes. Advance main with non-forced update_ref, expected SHA when available. No direct task-branch merge to main (would leave generated index stale). If main changed, rebuild candidate on new base; never overwrite. Confirm Pages deployment for exact main commit, report status. CI can continue independently; do not claim pending tests or deployment passed. If candidate is already tested and a later G arrives, it may promote the immutable tested candidate after validating base/receipts; do not modify another release candidate.
 7. Report task claim, branch, commit, tests, limitations and release status. Only ask user for phone verification or genuinely blocked recovery. If no ready task and all tasks claimed/blocked, report state. Project chats do not automatically run one another.
 
+## UPSA problem solving
+- At every G, inspect dev/problems.json and dev/problem-triage.mjs alongside current exact-head CI and queue state (CLI output problems, or equivalent API diagnosis). Distinguish confirmed failures, risks, evidence gaps and hypotheses. Do not infer abandonment from reservation or CI failure.
+- Follow dev/UPSA.md. Feed prioritized evidence into the existing evolution observe stage; stages 2–8 are future infrastructure research targets, not completed capabilities. Continue them via G as justified, without weakening scope, privacy or release checks.
+
 ## Ecosystem evolution
 - Follow dev/EVOLUTION.md for the observe/design/critique/schedule review loop. The dispatcher and review state are repository-backed. A review is a substantive G deliverable, not a reason to cram all stages into one response.
 - Review-driven infrastructure changes use the same exact-head verification and atomic release lock. No app version bump for infrastructure-only changes; preserve personal data and fixed baselines. Never self-relax the mandatory safety and verification boundaries.

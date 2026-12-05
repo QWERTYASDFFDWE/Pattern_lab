@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "stage": 1,
+  "entries": [
+    {
+      "id": "research-long-run-evidence",
+      "domain": "research",
+      "kind": "evidence-gap",
+      "title": "Long-run discovery improvement not established",
+      "impact": 4,
+      "reach": 4,
+      "urgency": 3,
+      "confidence": 4,
+      "effort": 4,
+      "evidence": [
+        {
+          "ref": "dev/results/v044-discovery-prediction.json",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Synthetic separability is not evidence of real discovery improvement."
+        },
+        {
+          "ref": "dev/results/v045-knowledge-transfer.json",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Not an independent causal long-run policy trial."
+        },
+        {
+          "ref": "dev/results/v046-comparative-experiments.json",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Neural perturbation comparison is not full-policy trial."
+        }
+      ],
+      "next": "Design fixed multi-seed baseline versus treatment with held-out metrics, equal evaluation budget and uncertainty."
+    },
+    {
+      "id": "infra-claim-recovery",
+      "domain": "development",
+      "kind": "risk",
+      "title": "Unfinished claims can block future work",
+      "impact": 4,
+      "reach": 4,
+      "urgency": 3,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": [
+        {
+          "ref": "AGENTS.md",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Stale claims require explicit handoff or recovery authorization."
+        },
+        {
+          "ref": "dev/g-plan.mjs",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "No-ready-work reports claimed branches but does not safely recover them."
+        }
+      ],
+      "next": "Design explicit checkpoint/handoff with compare-and-swap and no automatic takeover."
+    },
+    {
+      "id": "mobile-resource-evidence",
+      "domain": "app",
+      "kind": "evidence-gap",
+      "title": "Device runtime and thermal cost unknown",
+      "impact": 3,
+      "reach": 3,
+      "urgency": 2,
+      "confidence": 4,
+      "effort": 3,
+      "evidence": [
+        {
+          "ref": "dev/results/space42-sampling.json",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Nine samples may increase field calls by 80%; mobile timing unmeasured."
+        },
+        {
+          "ref": "dev/results/v046-comparative-experiments.json",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Three extra audit renders; mobile timing/thermal cost unmeasured."
+        }
+      ],
+      "next": "Add bounded on-device timing and explicit optional user-local diagnostic export; never publish personal data."
+    },
+    {
+      "id": "infra-review-transition",
+      "domain": "development",
+      "kind": "risk",
+      "title": "Review transitions rely on agent discipline",
+      "impact": 3,
+      "reach": 3,
+      "urgency": 2,
+      "confidence": 4,
+      "effort": 2,
+      "evidence": [
+        {
+          "ref": "dev/guard.mjs",
+          "sha": "1fb0d0134708c3a1745d1cea1cacfa1b810a2f1b",
+          "note": "Guard validates current state schema but not the previous-to-next review transition or record contents."
+        }
+      ],
+      "next": "Enforce legal transitions and mandatory evidence records in CI."
+    }
+  ]
+}

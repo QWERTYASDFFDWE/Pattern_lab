@@ -63,3 +63,36 @@ test('new reviewed backlog resumes development rather than reviewing forever',()
   const all=tasks.map(t=>t.id),extra={id:'future-test',priority:100,depends:[tasks.at(-1).id],scope:['tests/future-test.py'],target:'support'};
   assert.equal(nextG([...tasks,extra],A,{main:A},all,[],eco(all,'idle',1)).id,'future-test');
 });
+
+import {validateProblems,discoverProblems} from './problem-triage.mjs';
+const reg=JSON.parse(readFileSync(new URL('./problems.json',import.meta.url),'utf8'));
+test('UPSA register validated and deterministic triage',()=>{
+ assert.equal(validateProblems(reg),true);
+ const result=discoverProblems(tasks,A,{main:A},[],[],reg);
+ assert.deepEqual(result,discoverProblems(tasks,A,{main:A},[],[],JSON.parse(JSON.stringify(reg))));
+ assert.equal(result.find(x=>x.source==='register').id,'research-long-run-evidence');
+ assert.equal(result.find(x=>x.source==='register').kind,'evidence-gap');
+});
+test('UPSA detects exact main regression ahead of ranked hypotheses',()=>{
+ const rows=discoverProblems(tasks,A,{main:A},[],[{...ok('main',A),conclusion:'failure'},ok('main',B)],reg);
+ assert.equal(rows[0].id,'live-main-failure');
+ assert.equal(rows[0].kind,'confirmed');
+});
+test('UPSA reservation is not diagnosed as failed code or stale ownership',()=>{
+ const done=tasks.slice(0,-1).map(t=>t.id),branch='task/'+tasks.at(-1).id;
+ const rows=discoverProblems(tasks,A,{main:A,[branch]:A},done,[{...ok(branch,A),conclusion:'failure'}],reg);
+ assert.equal(rows[0].kind,'risk');assert.match(rows[0].title,/reserved/);
+ assert.match(rows[0].next,/do not steal/);
+});
+test('UPSA exact candidate failure and pending release are distinguished',()=>{
+ const branch='release/'+A,refs={main:A,[branch]:B};
+ assert.equal(discoverProblems(tasks,A,refs,[],[ok(branch,C)],reg)[0].id,'live-release-wait');
+ assert.equal(discoverProblems(tasks,A,refs,[],[{...ok(branch,B),conclusion:'failure'}],reg)[0].id,'live-release-failure');
+});
+test('UPSA rejects invalid scores, duplicate IDs and ungrounded evidence',()=>{
+ const bad=edit=>{const c=JSON.parse(JSON.stringify(reg));edit(c);return c};
+ assert.throws(()=>validateProblems(bad(c=>c.entries[0].impact=5)),/invalid problem/);
+ assert.throws(()=>validateProblems(bad(c=>c.entries.push(c.entries[0]))),/invalid problem/);
+ assert.throws(()=>validateProblems(bad(c=>c.entries[0].evidence=[])),/invalid problem/);
+ assert.throws(()=>validateProblems(bad(c=>c.entries[0].evidence[0].sha='main')),/invalid problem/);
+});

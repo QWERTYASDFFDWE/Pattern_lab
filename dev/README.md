@@ -10,3 +10,5 @@
 - Queue state derives from actual branch refs and main receipts. Branch existence prevents cooperating agents from double-claiming; this is not a general distributed scheduler or an authorization boundary. No stale-lock auto-stealing. A later agent can inspect tested immutable release candidate. Workflows are read-only and do not self-promote main.
 
 - `dev/evolution.json`, `dev/evolution-policy.mjs`, [EVOLUTION.md](EVOLUTION.md): persistent review cadence and four-stage dispatcher. CLI reads queue and review state from the observed main SHA. Reviews are agent-executed in separate G turns, not unattended AI execution.
+
+- `dev/problem-triage.mjs`, `dev/problems.json`, [UPSA.md](UPSA.md): evidence-backed ranked problem register and exact-head live diagnostics; CLI reports problems alongside the G action. Ranking is advisory; lock and release policy remains unchanged.

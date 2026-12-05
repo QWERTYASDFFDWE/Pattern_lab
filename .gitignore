@@ -2,6 +2,7 @@
 !package.json
 !dev/tasks.json
 !dev/evolution.json
+!dev/problems.json
 !dev/results/*.json
 !dev/done/*.json
 *.json.gz

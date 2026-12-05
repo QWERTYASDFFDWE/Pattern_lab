@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.46 development infrastructure — UPSA stage 1
+- Add evidence-aware problem register, deterministic ordinal ranking and live task/release/main diagnostics; distinguish confirmed CI failure from evidence gaps, risks and reservations. No automatic recovery or app code changes.
+- Include diagnosis in G CLI and evolution observation protocol, validate register in CI, add targeted regression tests. Future stages remain research targets.
+
 ## V0.46 development infrastructure — evolution bootstrap
 - Add persistent review state and bounded review dispatcher after release/task integration; queue exhaustion now initiates observation rather than stopping, and periodic review is possible after four new receipts.
 - Add observe/design/critique/schedule protocol, preserve safety boundaries, and test stage resume, precedence, state validation and new backlog progression. No autonomous background AI; no app or cache changes.
