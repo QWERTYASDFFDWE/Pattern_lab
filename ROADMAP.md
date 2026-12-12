@@ -7,7 +7,7 @@ Current implementation: V0.47. Repository main is the source of truth. Never com
 - V0.45: knowledge transfer across generation engines
 - V0.46: autonomous controlled comparison experiments
 - V0.47: coevolution of evaluation criteria (bounded population feedback implemented, long-run benefit unverified)
-  - Review 1 observation (dev/reviews/1-observe.md) found winner counts miss pool changes in synthetic cohorts. Next design: compare fixed and adaptive policies across seeds with equal budgets, independent holdouts and mobile timing. Evaluate explicit recovery checkpoints for reserved tasks.
+  - Review 1 observation (dev/reviews/1-observe.md) found winner counts miss pool changes in synthetic cohorts. Review the paired trial in dev/reviews/1-design.md for replay fidelity, metric bias and cost before scheduling. Mobile timing remains open. Evaluate explicit recovery checkpoints for reserved tasks.
 - V0.50: autonomous exploration intelligence
 - V0.60: generative grammar evolution
 - V0.70: generative process evolution

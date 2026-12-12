@@ -1,5 +1,8 @@
 # Changelog
 
+## V0.47 research — round 1 design
+- Propose an isolated paired trial with held-out spatial coverage, replay controls and resource limits. Advance to critique before implementation.
+
 ## V0.47 research — round 1 observation
 - Record a reproducible eight-seed probe of winner and parent-pool disagreement in dev/reviews/1-observe.md. Advance review to design.
 
