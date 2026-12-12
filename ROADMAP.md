@@ -1,12 +1,13 @@
 # Universal Pattern Lab — research roadmap
 
-Current implementation: V0.46. Repository main is the source of truth. Never commit personal training data.
+Current implementation: V0.47. Repository main is the source of truth. Never commit personal training data.
 
 - V0.43: failure memory and avoidance of repeated failures
 - V0.44: discovery potential prediction
 - V0.45: knowledge transfer across generation engines
 - V0.46: autonomous controlled comparison experiments
-- V0.47: coevolution of evaluation criteria
+- V0.47: coevolution of evaluation criteria (bounded population feedback implemented, long-run benefit unverified)
+  - Next review: compare fixed and adaptive policies across seeds with equal budgets, independent holdouts and mobile timing. Evaluate explicit recovery checkpoints for reserved tasks.
 - V0.50: autonomous exploration intelligence
 - V0.60: generative grammar evolution
 - V0.70: generative process evolution

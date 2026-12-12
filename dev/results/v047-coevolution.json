@@ -1,0 +1,7 @@
+{
+  "id":"v047-coevolution",
+  "base":"df2f66b06a44689c3162bda1380f8892de5bcce4",
+  "summary":"Authorized recovery of empty reservation at 1fb0d01 (run 47366074465 lacked a result). Opt-in lagged population feedback adjusts only the 12% balanced term. Preserve original ranking by default, compare fixed winners, isolate audits and persist bounded state.",
+  "tests":["Node 24 synthetic seed 47, 1000 populations of 12: exact V0.46 fixed scores and order throughout, adaptive winner differed 10 times, counter matched.","100000 extreme updates stayed bounded, four malformed weight vectors rejected, legacy reset and JSON state round trip passed.","19-part build and 18 queue tests passed."],
+  "limitations":["Synthetic ranking test uses stub visual distances. Same-cohort disagreement does not measure long-run discovery improvement.","Phone temperature, battery and sustained throughput unmeasured. Browser verification required in CI."]
+}

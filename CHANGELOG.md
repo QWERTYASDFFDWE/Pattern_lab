@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.47 — evaluation criteria coevolution
+- Optional adaptation uses prior population means to adjust five weights within 4–36% of the balanced term. This term contributes 12% of the score. Fixed scoring remains the default.
+- Count first-place disagreements on identical candidates. This does not establish long-run improvement. Resolution and paired mutation audits remain isolated.
+- Preserve earlier formats and database identifiers. Export v47, cache 0.47.1. Add legacy, control, bound, isolation and offline persistence checks.
+- User-authorized recovery of an empty task reservation. The initial scope check failed because the task result was absent. Follow up on safe handoffs in review.
+
 ## V0.46 development infrastructure — UPSA stage 1
 - Add evidence-aware problem register, deterministic ordinal ranking and live task/release/main diagnostics; distinguish confirmed CI failure from evidence gaps, risks and reservations. No automatic recovery or app code changes.
 - Include diagnosis in G CLI and evolution observation protocol, validate register in CI, add targeted regression tests. Future stages remain research targets.

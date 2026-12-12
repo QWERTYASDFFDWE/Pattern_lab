@@ -46,7 +46,7 @@ try:
             import runpy
             runpy.run_path(str(extra))["run"](page)
         # Integration-specific assertions using synthetic state only.
-        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v46')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
+        integration=page.evaluate("""async()=>{const g=genomes[0],m={samples:0,yields:0,activeMs:0,maxSliceMs:0};const f=compile(g),a=new Uint8ClampedArray(17*17*4),b=new Uint8ClampedArray(a.length);for(let y=0;y<17;y++)for(let x=0;x<17;x++)f(2*(x+.5)/17-1,2*(y+.5)/17-1,a,(y*17+x)*4);if(!await renderBudgetGrid(f,b,17,()=>false,null,m)||a.some((v,i)=>v!==b[i])||m.samples!==289)throw Error('integrated render mismatch');const t=getEngine(g).type,k='refine|'+t;failureRecord43(strategyState.failure43,'refine',t,generation,true);const risk=strategyState.failure43[k].risk;if(!(risk>0&&risk<=1)||Math.abs(failureRisk43(strategyState.failure43,'refine',t,generation+24)-risk/2)>1e-10)throw Error('failure decay');const cp=JSON.parse(JSON.stringify(labExperiment()));if(cp.format!=='pattern-lab-pop-v47')throw Error('format');await labRestoreExperiment(cp);if(strategyState.failure43[k]?.risk!==risk)throw Error('failure restore');return {key:k,risk,gen:generation,samples:m.samples};}""")
         assert page.evaluate("labWrite()")
         page.reload(wait_until="load",timeout=60000)
         page.wait_for_function("!pwaInitializing && !busy",timeout=60000)
@@ -86,6 +86,53 @@ try:
         page.wait_for_function("!pwaInitializing && !busy && generation===17",timeout=60000)
         assert page.evaluate("(r)=>JSON.stringify(multiState.comparison.rows[0])===JSON.stringify(r) && multiState.comparison.rows.length===1 && $('comp46Enabled').value==='1'",row)
         print(json.dumps({"v46_integration":row,"repeatable":True,"isolated":True,"disabled_skip":True,"checkpoint_reload":True,"population":6}))
+        # Same cohort control, audit isolation, legacy migration and offline continuity.
+        page.evaluate("""async()=>{
+          const cp=JSON.parse(JSON.stringify(labExperiment()));
+          if(cp.format!=='pattern-lab-pop-v47')throw Error('export version');
+          cp.format='pattern-lab-pop-v46';
+          delete cp.multiEvaluation.coe47;
+          delete cp.labSettings.coe47Enabled;
+          $('coe47Enabled').value='1';
+          await labRestoreExperiment(cp);
+          if($('coe47Enabled').value!=='0'||multiState.coe47.rounds)throw Error('legacy default');
+          const prev=multiSnapshot();
+          const state=coe47Empty();
+          for(let j=0;j<1000;j++)coe47Update(state,{structure:0,scale:100,local:100,legacy:100,novelty:100},false);
+          if(Math.abs(state.weights[0]-.36)>1e-10||coe47Restore({...state,weights:[1,0,0,0,0]}).rounds)throw Error('bounds');
+          const entries=[0,1].map(i=>({visual:new Uint8Array(260),multi:{structure:i*100,scale:50,local:50}}));
+          const rank=()=>[{i:0,score:50,baseQ:50},{i:1,score:37,baseQ:50}];
+          $('multiEnabled').value='1';
+          multiState.coe47=coe47Restore(state);
+          const a=rank(),b=rank();
+          multiRank(a,entries);
+          $('coe47Enabled').value='1';
+          multiRank(b,entries);
+          if(a[0].i!==0||b[0].i!==1||b[0].multi.fixedWinner!==0)throw Error('fixed control');
+          multiCommit(b,null);
+          const expected=JSON.stringify(multiState.coe47);
+          multiRestore({...prev,coe47:state, audits:[]});
+          const fields={structure:10,scale:20,local:30};
+          multiCommit(b,{generation:17,type:'neural',selected:fields,fresh:fields,ms:1,distance:0,agreement:100});
+          if(multiState.coe47.changed!==1||multiState.coe47.rounds!==1001)throw Error('disagreement');
+          if(JSON.parse(expected).weights.some((w,i)=>Math.abs(w-multiState.coe47.weights[i])>1e-10))throw Error('audit leaked');
+          multiRestore(prev);
+          $('labLimit').value='2';
+          $('labRest').value='0';
+          $('labAutoSave').value='0';
+          $('labFast').value='1';
+        }""")
+        page.evaluate("()=>{labRun()}")
+        page.wait_for_function("!labRunning && generation===19",timeout=120000)
+        adaptive=page.evaluate("()=>multiSnapshot().coe47")
+        assert adaptive["rounds"]==2 and abs(sum(adaptive["weights"])-1)<1e-9
+        assert page.evaluate("labWrite()")
+        context.set_offline(True)
+        page.reload(wait_until="load",timeout=60000)
+        page.wait_for_function("!pwaInitializing && !busy && generation===19",timeout=60000)
+        assert page.evaluate("()=>multiSnapshot().coe47")==adaptive
+        assert page.evaluate("()=> $('coe47Enabled').value==='1'")
+        print(json.dumps({"v47_offline":adaptive}))
         assert not errors, errors
         print(json.dumps({"engines":result,"generation":saved["gen"],"format":saved["format"],"legacy_restore":True,"checkpoint_reload":True,"offline_reload":True,"page_errors":errors},ensure_ascii=False))
         browser.close()
