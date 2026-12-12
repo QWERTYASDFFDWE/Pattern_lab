@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": 0,
-  "phase": "idle",
+  "round": 1,
+  "phase": "design",
   "reviewEvery": 4,
   "reviewed": [
     "opt-render-budget",

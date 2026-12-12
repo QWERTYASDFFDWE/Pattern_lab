@@ -1,5 +1,8 @@
 # Changelog
 
+## V0.47 research — round 1 observation
+- Record a reproducible eight-seed probe of winner and parent-pool disagreement in dev/reviews/1-observe.md. Advance review to design.
+
 ## V0.47 — evaluation criteria coevolution
 - Optional adaptation uses prior population means to adjust five weights within 4–36% of the balanced term. This term contributes 12% of the score. Fixed scoring remains the default.
 - Count first-place disagreements on identical candidates. This does not establish long-run improvement. Resolution and paired mutation audits remain isolated.
